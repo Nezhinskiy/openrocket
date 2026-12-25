@@ -1,7 +1,6 @@
 package info.openrocket.core.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -151,13 +150,19 @@ public class GeodeticComputationStrategyTest {
 	public void testSphericalGetCoriolisAcceleration() {
 
 		// For positive latitude and rotational velocity, a movement due east results in
-		// an acceleration due south
-		CoordinateIF velocity = new Coordinate(-1000, 0, 0);
+		// an acceleration due south and up
+		CoordinateIF velocity = new Coordinate(1000, 0, 0);
 		WorldCoordinate wc = new WorldCoordinate(45, 0, 0);
-		double north_accel = GeodeticComputationStrategy.SPHERICAL.getCoriolisAcceleration(wc, velocity).getY();
-		// System.out.println("North accel " + north_accel);
-		assertTrue(north_accel < 0.0);
+		CoordinateIF accel = GeodeticComputationStrategy.SPHERICAL.getCoriolisAcceleration(wc, velocity);
+		double expected = 2 * WorldCoordinate.EROT * 1000 * Math.sqrt(0.5);
+		assertEquals(0.0, accel.getX(), 1e-12);
+		assertEquals(-expected, accel.getY(), 1e-12);
+		assertEquals(expected, accel.getZ(), 1e-12);
 
+		// The Coriolis acceleration does no work: it is perpendicular to any velocity
+		velocity = new Coordinate(300, 200, 100);
+		accel = GeodeticComputationStrategy.SPHERICAL.getCoriolisAcceleration(wc, velocity);
+		assertEquals(0.0, accel.dot(velocity), 1e-9);
 	}
 
 }

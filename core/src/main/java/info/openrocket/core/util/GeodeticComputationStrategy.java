@@ -192,20 +192,11 @@ public enum GeodeticComputationStrategy {
 		double coslat = Math.cos(latlon.getLatitudeRad());
 
 		double v_n = velocity.getY();
-		double v_e = -1 * velocity.getX();
+		double v_e = velocity.getX();
 		double v_u = velocity.getZ();
 
-		// Not exactly sure why I have to reverse the x direction, but this gives the
-		// precession in the
-		// correct direction (e.g, flying north in northern hemisphere should cause
-		// defection to the east (+ve x))
-		// All the directions are very confusing because they are tied to the wind
-		// direction (to/from?), in which
-		// +ve x or east according to WorldCoordinate is what everything is relative to.
-		// The directions of everything need so thought, ideally the wind direction and
-		// launch rod should be
-		// able to be set independently and in terms of bearing with north == +ve y.
-
+		// -2 * omega x v with x = east, y = north, z = up. It is perpendicular to the velocity:
+		// on the northern hemisphere it deflects a flight to the right, and one due east also upwards.
 		CoordinateIF coriolis = new Coordinate(2.0 * WorldCoordinate.EROT * (v_n * sinlat - v_u * coslat),
 				2.0 * WorldCoordinate.EROT * (-1.0 * v_e * sinlat),
 				2.0 * WorldCoordinate.EROT * (v_e * coslat));
